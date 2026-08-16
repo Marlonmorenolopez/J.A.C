@@ -48,14 +48,14 @@ export const Navbar: React.FC<NavbarProps> = ({
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
-  const navLinks = [
+    const navLinks = [
     { path: '/', label: 'Inicio', icon: Building2 },
-    { path: '/nosotros', label: 'Quiénes Somos', icon: Landmark },
-    { path: '/noticias', label: 'Noticias', icon: Newspaper },
-    { path: '/servicios', label: 'Servicios', icon: HeartHandshake },
     { path: '/comercios', label: 'Comercios', icon: Store },
-    { path: '/transparencia', label: 'Transparencia', icon: Briefcase },
     { path: '/galeria', label: 'Galería', icon: Camera },
+    { path: '/noticias', label: 'Noticias', icon: Newspaper },
+    { path: '/nosotros', label: 'Quiénes Somos', icon: Landmark },
+    { path: '/servicios', label: 'Servicios', icon: HeartHandshake },
+    { path: '/transparencia', label: 'Transparencia', icon: Briefcase },
     { path: '/contacto', label: 'Contacto', icon: PhoneCall },
     { path: '/ubicacion', label: 'Ubicación', icon: MapPinned },
   ];

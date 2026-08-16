@@ -5,8 +5,32 @@ import {
   GalleryItem,
   PQRS,
   SalonReservation,
-  AuditLog
+  AuditLog,
+  Course
 } from '../types';
+
+export const INITIAL_COURSES: Course[] = [
+  {
+    id: 'course-1',
+    name: 'Taekwondo',
+    description: 'Curso dirigido a personas de todas las edades, sin límite de edad. Aprende defensa personal y disciplina.',
+    schedule: 'Martes y Jueves, 6:00 PM - 8:00 PM',
+    rate: '$40.000 / mes',
+    contactNumber: '+57 312 345 6789',
+    imageUrl: 'https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=800&q=80',
+    isActive: true
+  },
+  {
+    id: 'course-2',
+    name: 'Rumba Terapia',
+    description: 'Ejercítate al ritmo de la música. Espacio para todas las edades.',
+    schedule: 'Lunes y Miércoles, 7:00 PM - 8:00 PM',
+    rate: '$30.000 / mes',
+    contactNumber: '+57 312 345 6789',
+    imageUrl: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80',
+    isActive: true
+  }
+];
 
 export const INITIAL_NEWS: CommunityNews[] = [
   {

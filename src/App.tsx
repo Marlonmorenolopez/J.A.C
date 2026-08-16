@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { PageTransition } from './components/PageTransition';
 import {
+  Course,
   CommunityNews,
   Comercio,
   TransparencyDocument,
@@ -14,6 +15,7 @@ import {
 } from './types';
 import { INITIAL_SITE_CONFIG } from './data/initialSiteConfig';
 import {
+  INITIAL_COURSES,
   INITIAL_NEWS,
   INITIAL_COMERCIOS,
   INITIAL_TRANSPARENCY_DOCS,
@@ -51,6 +53,7 @@ export default function App() {
   const location = useLocation();
   // Core State
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(INITIAL_SITE_CONFIG);
+  const [coursesList, setCoursesList] = useState<Course[]>(INITIAL_COURSES);
   const [newsList, setNewsList] = useState<CommunityNews[]>(INITIAL_NEWS);
   const [comerciosList, setComerciosList] = useState<Comercio[]>(INITIAL_COMERCIOS);
   const [reservationsList, setReservationsList] = useState<SalonReservation[]>(INITIAL_RESERVATIONS);
@@ -78,6 +81,29 @@ export default function App() {
       details
     };
     setAuditLogs((prev) => [newLog, ...prev]);
+  };
+
+  // --- COURSES HANDLERS ---
+  const handleCreateCourse = (courseData: Omit<Course, 'id'>) => {
+    const newCourse: Course = {
+      ...courseData,
+      id: `course-${Date.now()}`
+    };
+    setCoursesList((prev) => [...prev, newCourse]);
+    addAuditLog('Crear', 'Cursos', `Creado nuevo curso "${newCourse.name}"`);
+  };
+
+  const handleEditCourse = (updatedCourse: Course) => {
+    setCoursesList((prev) =>
+      prev.map((c) => (c.id === updatedCourse.id ? updatedCourse : c))
+    );
+    addAuditLog('Editar', 'Cursos', `Editado curso "${updatedCourse.name}"`);
+  };
+
+  const handleDeleteCourse = (id: string) => {
+    const item = coursesList.find((c) => c.id === id);
+    setCoursesList((prev) => prev.filter((c) => c.id !== id));
+    addAuditLog('Eliminar', 'Cursos', `Eliminado curso "${item?.name || id}"`);
   };
 
   // --- SITE CONFIG HANDLER ---
@@ -314,12 +340,13 @@ export default function App() {
         {/* Main Content View Port */}
         <main className="relative z-10 flex-grow">
           <AnimatePresence mode="wait">
-          <Routes location={location} key={location.pathname}>
+          <Routes location={location}>
             <Route
               path="/"
               element={
                 <PageTransition>
                   <HomePage
+                  coursesList={coursesList}
                   newsList={newsList}
                   comerciosList={comerciosList}
                   transparencyDocs={transparencyDocs}
@@ -338,6 +365,7 @@ export default function App() {
               element={
                 <PageTransition>
                   <NewsPage
+                  coursesList={coursesList}
                   newsList={newsList}
                   onOpenCreateNews={() => setIsAdminModalOpen(true)}
                 />
@@ -461,6 +489,10 @@ export default function App() {
           onDeleteGalleryItem={handleDeleteGalleryItem}
           auditLogs={auditLogs}
           onClearAuditLogs={handleClearAuditLogs}
+          coursesList={coursesList}
+          onCreateCourse={handleCreateCourse}
+          onEditCourse={handleEditCourse}
+          onDeleteCourse={handleDeleteCourse}
         />
 
       </div>

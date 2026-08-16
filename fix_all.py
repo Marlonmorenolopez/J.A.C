@@ -1,70 +1,32 @@
-import os
 import re
 
-def process_file(filepath):
-    with open(filepath, 'r') as f:
-        content = f.read()
+with open('src/pages/HomePage.tsx', 'r') as f:
+    content = f.read()
 
-    # Find imports from lucide-react
-    imports_match = re.search(r"import\s+\{([^}]+)\}\s+from\s+'lucide-react'", content)
-    if not imports_match:
-        return False
-        
-    if 'ModernIcon' not in content:
-        # Calculate relative path to ModernIcon
-        depth = filepath.count('/') - 1
-        rel_path = '../' * depth + 'components/ModernIcon' if depth > 0 else './components/ModernIcon'
-        if filepath.startswith('src/components/'):
-            rel_path = './ModernIcon'
-        
-        # We need to insert the ModernIcon import right before lucide-react import or at top
-        content = re.sub(r"(import\s+\{[^}]+\}\s+from\s+'lucide-react';)", f"import {{ ModernIcon }} from '{rel_path}';\n\\1", content)
+# 1. Remove left column badge and description
+content = content.replace("""              <div className="flex items-center gap-3">
+                <LogoCoatOfArms size="md" />
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold backdrop-blur-md">
+                  <ModernIcon icon={Sparkles} size="sm" withBackground={false} className="w-3.5 h-3.5 text-amber-400 animate-spin"  style={{ animationDuration: '6s' }} />
+                  <span>{heroBadge}</span>
+                </div>
+              </div>""", "")
+content = content.replace("""<p className="text-stone-300 text-base sm:text-lg max-w-2xl leading-relaxed font-light">
+                {heroDescription}
+              </p>""", "")
 
-    icons_str = imports_match.group(1)
-    icons = [i.strip().split(' as ')[0] for i in icons_str.split(',')]
-    icons = [i for i in icons if i and i[0].isupper()]
-    
-    changed = False
-    for icon in icons:
-        # Search for raw usage <IconName ... /> but ignore if it's already wrapped
-        # e.g. <Home className="w-5" />
-        # Wait, the regex `r'<' + icon + r'\s+([^>]*?)/>'` matches both self-closing and potentially others?
-        # Actually, let's use regex that matches `<IconName ... />` avoiding ones inside `<ModernIcon icon={IconName}`
-        pattern = r'<(' + icon + r')(\s+[^>]*?)/>'
-        
-        def repl(match):
-            nonlocal changed
-            changed = True
-            tag = match.group(1)
-            attrs = match.group(2)
-            
-            # Find className
-            class_match = re.search(r'className="([^"]+)"', attrs)
-            if class_match:
-                cls = class_match.group(1)
-                attrs = attrs.replace(class_match.group(0), '')
-                size = "sm"
-                if "w-5" in cls or "h-5" in cls: size = "md"
-                if "w-6" in cls or "h-6" in cls: size = "lg"
-                if "w-8" in cls or "h-8" in cls: size = "xl"
-                return f'<ModernIcon icon={{{tag}}} size="{size}" withBackground={{false}} className="{cls}" {attrs}/>'
-            else:
-                return f'<ModernIcon icon={{{tag}}} size="md" withBackground={{false}} {attrs}/>'
+# 2. Remove bottom badge from right column
+bottom_badge = """                  {/* Bottom Badge Overlay */}
+                  <div className="absolute bottom-4 right-4 p-2.5 rounded-2xl bg-stone-950/80 backdrop-blur-md border border-amber-500/30 text-right space-y-0.5 z-20">
+                    <p className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1 justify-end">
+                      <ModernIcon icon={ShieldCheck} size="sm" withBackground={false} className="w-3.5 h-3.5"  />
+                      <span>IDPAC Colombia</span>
+                    </p>
+                    <p className="text-xs font-bold text-stone-200">Escudo Institucional</p>
+                  </div>"""
+content = content.replace(bottom_badge, "")
 
-        content = re.sub(pattern, repl, content)
-
-    if changed:
-        with open(filepath, 'w') as f:
-            f.write(content)
-        return True
-    return False
-
-for root, _, files in os.walk('src'):
-    for file in files:
-        if file.endswith('.tsx') and file != 'ModernIcon.tsx':
-            filepath = os.path.join(root, file)
-            try:
-                if process_file(filepath):
-                    print(f"Fixed {filepath}")
-            except Exception as e:
-                print(f"Error in {filepath}: {e}")
+# 3. Write it back
+with open('src/pages/HomePage.tsx', 'w') as f:
+    f.write(content)
+print("Fixes applied.")

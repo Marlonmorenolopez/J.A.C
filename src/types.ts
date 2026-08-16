@@ -173,8 +173,19 @@ export interface AuditLog {
   timestamp: string;
   user: string;
   action: 'Crear' | 'Editar' | 'Eliminar' | 'Aprobar' | 'Rechazar' | 'Actualizar Estado';
-  module: 'Comercios' | 'Reservas' | 'PQRS' | 'Noticias' | 'Transparencia' | 'Galería' | 'Sitio Web' | 'Directiva';
+  module: 'Comercios' | 'Reservas' | 'PQRS' | 'Noticias' | 'Transparencia' | 'Galería' | 'Sitio Web' | 'Directiva' | 'Cursos';
   details: string;
+}
+
+export interface Course {
+  id: string;
+  name: string;
+  description: string;
+  schedule: string;
+  rate: string;
+  contactNumber: string;
+  imageUrl?: string;
+  isActive: boolean;
 }
 
 export interface InquiryForm {
